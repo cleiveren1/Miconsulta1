@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjeta Médica Pro - Completa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root { --med-teal: #2c7a7b; --whatsapp: #25d366; --text: #2d3748; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0fafa; padding: 15px; margin: 0; }
+        
+        /* PANEL DE CONFIGURACIÓN */
+        .setup-panel { background: white; padding: 20px; border-radius: 15px; max-width: 400px; margin: 0 auto 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .control-group { margin-bottom: 10px; padding: 10px; background: #f8fafc; border-radius: 10px; }
+        label { display: block; font-size: 0.75rem; font-weight: bold; color: var(--med-teal); margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; margin-bottom: 8px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box; font-size: 0.9rem; }
+
+        /* DISEÑO DE LA TARJETA */
+        .preview-card {
+            background: white; border-radius: 30px; overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); max-width: 380px; margin: auto; text-align: center;
+        }
+        .card-header { background: var(--med-teal); height: 100px; }
+        .profile-container { margin-top: -60px; }
+        .profile-img { width: 120px; height: 120px; border-radius: 50%; border: 5px solid white; object-fit: cover; background: #fff; }
+        
+        .card-body { padding: 20px; }
+        #out-nom { transition: 0.3s; margin: 5px 0; font-weight: bold; }
+        .med-espec { color: var(--med-teal); font-weight: 600; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 15px; }
+        
+        /* Información de texto (Teléfono y Dirección) */
+        .contact-info-text { text-align: left; background: #f1f5f9; padding: 12px; border-radius: 12px; margin-bottom: 15px; font-size: 0.85rem; color: var(--text); }
+        .contact-item { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        
+        /* Botones de acción */
+        .btn-action {
+            display: flex; align-items: center; justify-content: center; padding: 12px; 
+            margin: 8px 0; border-radius: 12px; text-decoration: none; font-weight: bold; color: white; font-size: 0.9rem;
+        }
+        .btn-ws { background: var(--whatsapp); }
+        .btn-map { background: #4a5568; }
+        
+        #qrcode { display: flex; justify-content: center; padding: 15px; background: white; border-top: 1px solid #edf2f7; }
+    </style>
+</head>
+<body>
+
+<div class="setup-panel">
+    <h2>🎨 Personalizar Tarjeta</h2>
+    
+    <input type="text" id="t-nom" placeholder="Nombre del Médico" oninput="updateCard()">
+    
+    <div class="control-group">
+        <label>ESTILO DEL NOMBRE</label>
+        <div style="display: flex; gap: 5px;">
+            <select id="t-font" onchange="updateCard()">
+                <option value="'Segoe UI', sans-serif">Moderno</option>
+                <option value="'Georgia', serif">Elegante</option>
+                <option value="'Arial Black', sans-serif">Grueso</option>
+            </select>
+            <input type="color" id="t-color" value="#2d3748" oninput="updateCard()" style="width: 50px;">
+        </div>
+        <input type="range" id="t-size" min="18" max="35" value="24" oninput="updateCard()">
+    </div>
+
+    <input type="text" id="t-esp" placeholder="Especialidad" oninput="updateCard()">
+    <input type="tel" id="t-tel" placeholder="WhatsApp (Ej: 584120000000)" oninput="updateCard()">
+    <input type="text" id="t-dir" placeholder="Dirección del Consultorio" oninput="updateCard()">
+    <input type="file" id="t-foto" accept="image/*" onchange="previewFoto(this)">
+</div>
+
+<div class="preview-card">
+    <div class="card-header"></div>
+    <div class="profile-container">
+        <img src="https://cdn-icons-png.flaticon.com/512/3774/3774299.png" class="profile-img" id="out-img">
+    </div>
+    
+    <div class="card-body">
+        <div id="out-nom">Dr. Alejandro Pérez</div>
+        <div class="med-espec" id="out-esp">Pediatra Puericultor</div>
+        
+        <div class="contact-info-text">
+            <div class="contact-item">📞 <span id="out-tel-text">Teléfono...</span></div>
+            <div class="contact-item">📍 <span id="out-dir-text">Dirección...</span></div>
+        </div>
+        
+        <a href="#" class="btn-action btn-ws" id="out-ws">💬 CHATEAR POR WHATSAPP</a>
+        <a href="#" class="btn-action btn-map" id="out-map">🗺️ VER EN MAPA</a>
+    </div>
+    
+    <div id="qrcode"></div>
+</div>
+
+<script>
+    let qrcode = new QRCode(document.getElementById("qrcode"), { width: 110, height: 110 });
+
+    function previewFoto(input) {
+        if (input.files && input.files[0]) {
+            let reader = new FileReader();
+            reader.onload = function(e) { document.getElementById('out-img').src = e.target.result; }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function updateCard() {
+        // Obtener valores de los inputs
+        const nom = document.getElementById('t-nom').value || "Dr. Alejandro Pérez";
+        const esp = document.getElementById('t-esp').value || "Especialidad";
+        const tel = document.getElementById('t-tel').value || "Sin número";
+        const dir = document.getElementById('t-dir').value || "Sin dirección";
+
+        // Actualizar Nombre y Estilos
+        const outNom = document.getElementById('out-nom');
+        outNom.innerText = nom;
+        outNom.style.fontFamily = document.getElementById('t-font').value;
+        outNom.style.color = document.getElementById('t-color').value;
+        outNom.style.fontSize = document.getElementById('t-size').value + "px";
+
+        // Actualizar Especialidad
+        document.getElementById('out-esp').innerText = esp;
+
+        // Actualizar Textos de Contacto (Debajo del nombre)
+        document.getElementById('out-tel-text').innerText = tel;
+        document.getElementById('out-dir-text').innerText = dir;
+
+        // Actualizar Enlaces de Botones
+        document.getElementById('out-ws').href = `https://wa.me/${tel.replace(/\s+/g, '')}`;
+        document.getElementById('out-map').href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}`;
+
+        // Actualizar QR
+        qrcode.clear();
+        qrcode.makeCode(`https://wa.me/${tel.replace
+<div style="background: white; padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center;">
+    <a href="index.html" style="text-decoration: none; font-size: 1.2rem; margin-right: 15px;">🏠</a>
+    <span style="font-weight: bold; color: #0056b3;">Menú Principal</span>
+</div>

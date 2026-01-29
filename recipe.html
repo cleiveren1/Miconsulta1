@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Médica Pro v4.5</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { --teal: #2c7a7b; --light-teal: #4fd1c5; --red: #e53e3e; }
+        body { font-family: sans-serif; background: #f0fafa; padding: 15px; margin: 0; }
+        .card { background: white; padding: 18px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 15px; }
+        .flex-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0fafa; padding-bottom: 8px; margin-bottom: 10px; }
+        h2 { color: var(--teal); font-size: 1.1rem; margin: 0; }
+        input, select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #cbd5e0; border-radius: 8px; box-sizing: border-box; }
+        .fila { display: flex; gap: 8px; margin-top: 10px; }
+        .btn { padding: 10px; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        .btn-borrar { background: #fff5f5; color: var(--red); border: 1px solid #feb2b2; font-size: 0.7rem; }
+        .btn-plus { background: var(--light-teal); color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; margin: 15px auto; display: block; }
+        .btn-pre { background: var(--teal); color: white; width: 100%; padding: 15px; margin-top: 10px; }
+        .btn-pdf { background: var(--light-teal); color: white; width: 100%; padding: 15px; margin-top: 10px; display: none; }
+        
+        #hoja-pdf { display: none; width: 1100px; background: white; flex-direction: row; }
+        .mitad { width: 50%; padding: 40px; border-right: 2px dashed #ccc; box-sizing: border-box; min-height: 850px; display: flex; flex-direction: column; }
+        .logo-img { max-width: 70px; max-height: 70px; object-fit: contain; }
+        .f-img { max-width: 120px; max-height: 70px; }
+        .header-info { text-align: center; line-height: 1.2; }
+    </style>
+</head>
+<body>
+
+<div id="interfaz">
+    <div class="card">
+        <h2>🧑‍⚕️ Perfil Médico</h2>
+        <input type="text" id="p-nombre" placeholder="Nombre del Médico" oninput="save()">
+        <input type="text" id="p-espec" placeholder="Especialidad" oninput="save()">
+        <input type="text" id="p-reg" placeholder="MPPS / CM" oninput="save()">
+        <div class="fila">
+            <input type="text" id="p-tel" placeholder="Teléfono" oninput="save()">
+            <input type="text" id="p-mail" placeholder="Correo" oninput="save()">
+        </div>
+        <input type="text" id="p-dir" placeholder="Dirección del Consultorio" oninput="save()">
+        <div style="margin-top:10px; font-size:0.7rem;">Logo / Firma / Sello:</div>
+        <input type="file" id="in-logo" accept="image/*">
+        <input type="file" id="in-firma" accept="image/*">
+        <input type="file" id="in-sello" accept="image/*">
+    </div>
+
+    <div class="card">
+        <div class="flex-header">
+            <h2>👤 Paciente</h2>
+            <button class="btn btn-borrar" onclick="limpiarPaciente()">LIMPIAR</button>
+        </div>
+        <input type="text" id="pac-nom" placeholder="Nombre completo">
+        <div class="fila">
+            <input type="text" id="pac-ci" placeholder="Cédula">
+            <input type="number" id="pac-edad" placeholder="Edad">
+            <input type="text" id="pac-peso" placeholder="Peso (Kg)">
+        </div>
+        <div class="fila">
+            <select id="pac-sexo" style="flex: 1;">
+                <option value="">Sexo</option>
+                <option value="M">M</option>
+                <option value="F">F</option>
+            </select>
+            <input type="text" id="pac-dir" placeholder="Dirección del Paciente" style="flex: 3;">
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>💊 Tratamiento</h2>
+        <div id="lista-medicamentos">
+            <div class="fila">
+                <input type="text" class="med-nom" placeholder="Medicina">
+                <input type="text" class="med-ins" placeholder="Instrucción">
+            </div>
+        </div>
+        <button class="btn-plus" onclick="agregarFila()">+</button>
+    </div>
+
+    <button class="btn btn-pre" onclick="previsualizar()">1. VISTA PREVIA</button>
+    <button id="btn-descarga" class="btn btn-pdf" onclick="descargarPDF()">2. DESCARGAR PDF</button>
+</div>
+
+<div id="hoja-pdf">
+    <div class="mitad" id="lado-izq"></div>
+    <div class="mitad" id="lado-der"></div>
+</div>
+
+<script>
+    let imgs = { logo: "", firma: "", sello: "" };
+
+    window.onload = () => {
+        ['p-nombre', 'p-espec', 'p-reg', 'p-tel', 'p-mail', 'p-dir'].forEach(f => {
+            document.getElementById(f).value = localStorage.getItem(f) || '';
+        });
+    };
+    function save() {
+        ['p-nombre', 'p-espec', 'p-reg', 'p-tel', 'p-mail', 'p-dir'].forEach(f => {
+            localStorage.setItem(f, document.getElementById(f).value);
+        });
+    }
+
+    function setupImg(id, key) {
+        document.getElementById(id).addEventListener('change', function(e) {
+            const r = new FileReader();
+            r.onload = () => imgs[key] = r.result;
+            r.readAsDataURL(e.target.files[0]);
+        });
+    }
+    setupImg('in-logo', 'logo'); setupImg('in-firma', 'firma'); setupImg('in-sello', 'sello');
+
+    function agregarFila() {
+        const div = document.createElement('div');
+        div.className = 'fila';
+        div.innerHTML = `<input type="text" class="med-nom" placeholder="Medicina"> <input type="text" class="med-ins" placeholder="Instrucción">`;
+        document.getElementById('lista-medicamentos').appendChild(div);
+    }
+
+    function limpiarPaciente() {
+        if(confirm("¿Borrar paciente?")) {
+            ['pac-nom', 'pac-ci', 'pac-edad', 'pac-peso', 'pac-sexo', 'pac-dir'].forEach(id => document.getElementById(id).value = "");
+            document.getElementById('lista-medicamentos').innerHTML = '<div class="fila"><input type="text" class="med-nom" placeholder="Medicina"><input type="text" class="med-ins" placeholder="Instrucción"></div>';
+        }
+    }
+
+    function previsualizar() {
+        const med = document.getElementById('p-nombre').value;
+        const esp = document.getElementById('p-espec').value;
+        const reg = document.getElementById('p-reg').value;
+        const tel = document.getElementById('p-tel').value;
+        const mail = document.getElementById('p-mail').value;
+        const d_med = document.getElementById('p-dir').value;
+        
+        const pac = document.getElementById('pac-nom').value;
+        const ci = document.getElementById('pac-ci').value;
+        const edad = document.getElementById('pac-edad').value;
+        const peso = document.getElementById('pac-peso').value;
+        const sexo = document.getElementById('pac-sexo').value;
+        const d_pac = document.getElementById('pac-dir').value;
+        
+        const meds = document.getElementsByClassName('med-nom');
+        const inss = document.getElementsByClassName('med-ins');
+        let rX = ""; let iX = "";
+        for(let i=0; i<meds.length; i++) {
+            if(meds[i].value) {
+                rX += `<div style="margin-bottom:4px;">• ${meds[i].value}</div>`;
+                iX += `<div style="margin-bottom:4px;"><b>${meds[i].value}:</b> ${inss[i].value}</div>`;
+            }
+        }
+
+        const template = (tit, cont, tipo) => `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <img src="${imgs.logo || ''}" class="logo-img">
+                <div class="header-info">
+                    <div style="font-weight:bold; font-size:1.1rem; color:#2c7a7b;">${med}</div>
+                    <div style="font-size:0.8rem;">${esp}</div>
+                    <div style="font-size:0.7rem;">${reg}</div>
+                    <div style="font-size:0.65rem; color:#4a5568; margin-top:4px;">${d_med} | Tel: ${tel} | ${mail}</div>
+                </div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Rod_of_Asclepius2.svg/640px-Rod_of_Asclepius2.svg.png" class="logo-img">
+            </div>
+            <div style="text-align:center; background:#eee; padding:5px; margin:15px 0; font-weight:bold;">${tit}</div>
+            <div style="font-size:0.85rem; margin-bottom:15px; line-height: 1.4;">
+                <b>Paciente:</b> ${pac} <br>
+                <b>CI:</b> ${ci} | <b>Edad:</b> ${edad} | <b>Peso:</b> ${peso} Kg | <b>Sexo:</b> ${sexo} <br>
+                <b>Dirección:</b> ${d_pac} <br>
+                <b>Fecha:</b> ${new Date().toLocaleDateString()}
+            </div>
+            <div style="flex:1;"><b>${tipo}:</b><br><br>${cont}</div>
+            <div style="display:flex; justify-content:space-around; align-items:flex-end; border-top: 1px solid #eee; padding-top: 10px;">
+                <div style="text-align:center;"><img src="${imgs.firma || ''}" class="f-img"><br><small>Firma Digital</small></div>
+                <div style="text-align:center;"><img src="${imgs.sello || ''}" class="f-img"><br><small>Sello Médico</small></div>
+            </div>
+        `;
+
+        document.getElementById('lado-izq').innerHTML = template("RÉCIPE MÉDICO", rX, "RP");
+        document.getElementById('lado-der').innerHTML = template("INDICACIONES", iX, "INSTRUCCIONES");
+        document.getElementById('btn-descarga').style.display = 'block';
+    }
+
+    function descargarPDF() {
+        const el = document.getElementById('hoja-pdf');
+        el.style.display = 'flex';
+        html2pdf().set({
+            filename: 'Recipe_' + document.getElementById('pac-nom').value + '.pdf',
+            jsPDF: { unit: 'px', format: [1100, 900], orientation: 'landscape' }
+        }).from(el).save().then(() => el.style.display = 'none');
+    }
+</script>
+</body>
+</html>

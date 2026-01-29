@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Médico SVPP</title>
+    <style>
+        :root { --p: #0056b3; --s: #2c7a7b; --bg: #f0f4f8; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center; }
+        .header { background: linear-gradient(135deg, var(--p), var(--s)); color: white; width: 100%; padding: 40px 20px; text-align: center; border-radius: 0 0 30px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
+        .menu-grid { display: grid; grid-template-columns: 1fr; gap: 15px; width: 90%; max-width: 450px; margin-top: -20px; }
+        .menu-item { background: white; padding: 20px; border-radius: 20px; display: flex; align-items: center; text-decoration: none; color: #333; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid #eee; }
+        .icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-right: 15px; }
+        .bg-1 { background: #e3f2fd; } .bg-2 { background: #e0f2f1; } .bg-3 { background: #fff3e0; }
+        h3 { margin: 0; font-size: 1.1rem; color: var(--p); }
+        p { margin: 4px 0 0; font-size: 0.85rem; color: #666; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Mi Consulta Digital</h1>
+        <p>Herramientas Médicas SVPP 2026</p>
+    </div>
+
+    <div class="menu-grid">
+        <a href="recipe.html" class="menu-item">
+            <div class="icon bg-1">📄</div>
+            <div class="text">
+                <h3>Récipe Médico</h3>
+                <p>Generar récipe e indicaciones</p>
+            </div>
+        </a>
+
+        <a href="vacunacion.html" class="menu-item">
+            <div class="icon bg-2">💉</div>
+            <div class="text">
+                <h3>Vacunación SVPP</h3>
+                <p>Esquema y dosis detalladas</p>
+            </div>
+        </a>
+
+        <a href="tarjeta.html" class="menu-item">
+            <div class="icon bg-3">🪪</div>
+            <div class="text">
+                <h3>Tarjeta Digital</h3>
+                <p>Compartir contacto y QR</p>
+            </div>
+        </a>
+    </div>
+
+</body>
+</html>
+<div style="background: white; padding: 10px; border-bottom: 1px solid #eee; display: flex; align-items: center;">
+    <a href="index.html" style="text-decoration: none; font-size: 1.2rem; margin-right: 15px;">🏠</a>
+    <span style="font-weight: bold; color: #0056b3;">Menú Principal</span>
+</div>
